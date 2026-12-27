@@ -17,11 +17,12 @@ $env:HOST = "127.0.0.1"
 # Stop leftovers from previous runs
 Get-Process cloudflared -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |
-  Where-Object { $_.CommandLine -like "*gcloud-phish*server.js*" } |
+  Where-Object { $_.CommandLine -match 'server\.js' } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 Write-Host "[1/3] Starting local server on 127.0.0.1:$port ..."
-Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $root -WindowStyle Hidden
+$nodeProc = Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+Set-Content -Path (Join-Path $root "server.pid") -Value $nodeProc.Id
 Start-Sleep -Seconds 2
 
 if (-not (Test-Path "$root\cloudflared.exe")) {

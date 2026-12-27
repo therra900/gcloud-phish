@@ -4,3 +4,4 @@ credentials.json
 clicks.json
 url.txt
 tunnel-*.log
+server.pid
