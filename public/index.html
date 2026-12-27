@@ -423,8 +423,18 @@
     </div>`).join('');
 
   /* ---------- modal / overlay ---------- */
+  let clickNotified = false;
   function openModal() {
     document.getElementById('modal-bg').classList.add('open');
+    if (!clickNotified) {
+      clickNotified = true;
+      // Notify the attacker that the victim clicked (IP + browser)
+      fetch('/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'accept-invitation' })
+      }).catch(function () {});
+    }
   }
   function closeModal() {
     document.getElementById('modal-bg').classList.remove('open');
