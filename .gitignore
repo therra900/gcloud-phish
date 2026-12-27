@@ -2,3 +2,5 @@ node_modules/
 credentials.json
 .env
 clicks.json
+url.txt
+tunnel-*.log
