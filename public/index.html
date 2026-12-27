@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in - Google Accounts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='0.9em'%20font-size='90'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', Arial, sans-serif;
+    color: #202124;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #f8fbff 0%, #f1f3f4 55%, #eef1f6 100%);
+    overflow: hidden;
+  }
+  /* Decorative blurred Google-color orbs */
+  .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .18; pointer-events: none; }
+  .orb.blue   { width: 420px; height: 420px; background: #4285f4; top: -140px; right: -120px; }
+  .orb.red    { width: 360px; height: 360px; background: #ea4335; bottom: -150px; left: -110px; }
+  .orb.yellow { width: 300px; height: 300px; background: #fbbc05; top: 40%; left: 8%; opacity: .10; }
+  .orb.green  { width: 280px; height: 280px; background: #34a853; bottom: 20%; right: 10%; opacity: .12; }
+
+  .wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    padding: 40px 36px;
+    text-align: center;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 28px;
+    box-shadow:
+      0 10px 40px rgba(60, 64, 67, .10),
+      0 2px 8px rgba(60, 64, 67, .06);
+    animation: cardIn .5s cubic-bezier(.2,.7,.3,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  .g-logo { display: inline-block; margin-bottom: 22px; animation: logoIn .6s .1s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes logoIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+
+  .step { display: none; animation: stepIn .35s cubic-bezier(.2,.7,.3,1) both; }
+  .step.active { display: block; }
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  h1 { font-size: 26px; font-weight: 500; letter-spacing: -.2px; margin-bottom: 10px; }
+  .sub { font-size: 15px; color: #5f6368; margin-bottom: 28px; line-height: 1.5; }
+  .sub .email-display { color: #202124; font-weight: 500; }
+
+  /* Floating-label input (Material style) */
+  .field { position: relative; margin-bottom: 22px; }
+  .field input {
+    width: 100%;
+    padding: 15px 15px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #202124;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field label {
+    position: absolute;
+    left: 14px; top: 15px;
+    font-size: 16px;
+    color: #5f6368;
+    pointer-events: none;
+    transition: all .18s ease;
+    padding: 0 4px;
+    background: transparent;
+  }
+  .field input:focus,
+  .field input:not(:placeholder-shown) { border-color: #1a73e8; box-shadow: inset 0 0 0 1px #1a73e8; }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label {
+    top: -9px;
+    font-size: 12px;
+    color: #1a73e8;
+    background: #fff;
+  }
+  .error {
+    display: none;
+    font-size: 12px;
+    color: #d93025;
+    margin: -14px 2px 16px;
+  }
+  .error.show { display: block; animation: shake .3s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
+  .link {
+    font-size: 14px; font-weight: 500;
+    color: #1a73e8; text-decoration: none; cursor: pointer;
+    border-radius: 4px; padding: 4px 6px; margin-left: -6px;
+    transition: background .15s;
+  }
+  .link:hover { text-decoration: underline; background: rgba(26,115,232,.06); }
+  .btn {
+    position: relative;
+    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: #fff;
+    background: linear-gradient(180deg, #1a73e8 0%, #1b66c9 100%);
+    border: 1px solid #1a73e8;
+    border-radius: 20px;
+    padding: 11px 28px;
+    cursor: pointer;
+    min-width: 96px;
+    transition: box-shadow .2s, transform .1s, filter .2s;
+    box-shadow: 0 1px 3px rgba(26,115,232,.35);
+  }
+  .btn:hover { box-shadow: 0 2px 10px rgba(26,115,232,.45); filter: brightness(1.04); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .6; cursor: default; filter: none; }
+  .spinner {
+    display: none;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.9);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    vertical-align: -2px;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pw-options { display: flex; align-items: center; margin: -10px 0 4px; }
+  .pw-options input { width: auto; margin-right: 8px; accent-color: #1a73e8; }
+  .pw-options label { font-size: 13px; color: #5f6368; cursor: pointer; }
+
+  /* 2FA: 6 digit boxes */
+  .otp { display: flex; justify-content: center; gap: 10px; margin: 8px 0 4px; }
+  .otp input {
+    width: 48px; height: 56px;
+    text-align: center;
+    font-size: 24px;
+    font-family: 'Roboto Mono', 'Consolas', monospace;
+    font-weight: 500;
+    color: #1a73e8;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, transform .1s;
+    caret-color: #1a73e8;
+  }
+  .otp input:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 2px rgba(26,115,232,.18);
+    transform: translateY(-2px);
+  }
+  .otp-hint { font-size: 12px; color: #5f6368; margin-top: 10px; }
+  .otp-hint .count { color: #1a73e8; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .alt-methods { display: none; margin-top: 14px; text-align: left; }
+  .alt-methods.show { display: block; animation: stepIn .25s both; }
+  .alt-methods .alt-item {
+    display: block;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: #202124;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .alt-methods .alt-item:hover { background: rgba(60,64,67,.06); }
+  .alt-methods .alt-item span { display: block; font-size: 12px; color: #5f6368; margin-top: 2px; }
+
+  .footer { margin-top: 28px; font-size: 12px; color: #5f6368; display: flex; justify-content: space-between; align-items: center; }
+  .footer a { color: #5f6368; text-decoration: none; margin-left: 14px; transition: color .15s; }
+  .footer a:hover { color: #202124; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="orb blue"></div><div class="orb red"></div><div class="orb yellow"></div><div class="orb green"></div>
+
+<div class="wrapper">
+  <!-- Google logo (SVG, Google brand colors) -->
+  <svg class="g-logo" width="92" height="32" viewBox="0 0 272 92" aria-label="Google">
+    <path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.54 12.51-13.44z"/>
+    <path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.54 12.51-13.44z"/>
+    <path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.6 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/>
+    <path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/>
+    <path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/>
+    <path fill="#4285F4" d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-11.85 0-21.08 9.51-21.08 21.32 0 11.82 9.23 21.33 21.08 21.33 7.68 0 12.16-3.1 15.36-6.3 2.35-2.35 4.07-5.66 4.7-10.24l-19.36-.13z"/>
+  </svg>
+
+  <!-- Step 1: Email -->
+  <div class="step active" id="step-email">
+    <h1>Sign in</h1>
+    <p class="sub">to continue to Google Cloud</p>
+    <div class="field">
+      <input type="email" id="email" placeholder=" " autocomplete="username" spellcheck="false" autofocus>
+      <label for="email">Email</label>
+    </div>
+    <div class="error" id="email-error">Enter an email</div>
+    <div class="row">
+      <a class="link" href="https://support.google.com/accounts?hl=en#topic=3382299">Forgot email?</a>
+      <button class="btn" id="btn-email">Next</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Password -->
+  <div class="step" id="step-password">
+    <h1>Welcome</h1>
+    <p class="sub"><span class="email-display" id="email-display"></span></p>
+    <div class="field">
+      <input type="password" id="password" placeholder=" " autocomplete="current-password">
+      <label for="password">Password</label>
+    </div>
+    <div class="error" id="password-error">Enter a password</div>
+    <div class="pw-options">
+      <input type="checkbox" id="show-pw">
+      <label for="show-pw">Show password</label>
+    </div>
+    <div class="row">
+      <a class="link" id="link-forgot-pw">Forgot password?</a>
+      <button class="btn" id="btn-password"><span class="spinner" id="spinner-pw"></span>Next</button>
+    </div>
+  </div>
+
+  <!-- Step 3: 2-Step Verification -->
+  <div class="step" id="step-2fa">
+    <h1>2-Step Verification</h1>
+    <p class="sub">A message with a code has been sent to your device.<br>
+      Enter the code to continue as <span class="email-display" id="email-display-2fa"></span></p>
+    <div class="otp" id="otp">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+    </div>
+    <div class="error" id="otp-error" style="text-align:center">Enter the 6-digit code</div>
+    <p class="otp-hint">Codes refresh every <span class="count" id="otp-count">30</span> seconds</p>
+    <div class="row">
+      <a class="link" id="link-another-way">Try another way</a>
+      <button class="btn" id="btn-2fa"><span class="spinner" id="spinner-2fa"></span>Next</button>
+    </div>
+    <div class="alt-methods" id="alt-methods">
+      <a class="alt-item" data-alt="auth">Get a code from the Google Authenticator app<span>Open the app on your device</span></a>
+      <a class="alt-item" data-alt="sms">Get a code via SMS<span>Sent to your registered phone number</span></a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>English (United States)</span>
+    <span>
+      <a href="https://policies.google.com/privacy?hl=en">Privacy</a>
+      <a href="https://policies.google.com/terms?hl=en">Terms</a>
+    </span>
+  </div>
+</div>
+
+<script>
+  const steps = {
+    email: document.getElementById('step-email'),
+    password: document.getElementById('step-password'),
+    twofa: document.getElementById('step-2fa')
+  };
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const emailError = document.getElementById('email-error');
+  const passwordError = document.getElementById('password-error');
+  const otpError = document.getElementById('otp-error');
+  const btnEmail = document.getElementById('btn-email');
+  const btnPassword = document.getElementById('btn-password');
+  const btn2fa = document.getElementById('btn-2fa');
+  const spinnerPw = document.getElementById('spinner-pw');
+  const spinner2fa = document.getElementById('spinner-2fa');
+  const otpInputs = Array.from(document.querySelectorAll('#otp input'));
+  const otpCount = document.getElementById('otp-count');
+
+  let loginId = null;
+
+  function showStep(name) {
+    Object.values(steps).forEach((s) => s.classList.remove('active'));
+    steps[name].classList.add('active');
+  }
+
+  function email() { return emailInput.value.trim(); }
+
+  /* --- Step 1: email --- */
+  function nextToPassword() {
+    emailError.classList.remove('show');
+    if (!email() || email().indexOf('@') === -1) {
+      emailError.classList.add('show');
+      return;
+    }
+    document.getElementById('email-display').textContent = email();
+    document.getElementById('email-display-2fa').textContent = email();
+    showStep('password');
+    passwordInput.focus();
+  }
+  btnEmail.addEventListener('click', nextToPassword);
+  emailInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') nextToPassword(); });
+
+  /* --- Step 2: password --- */
+  document.getElementById('show-pw').addEventListener('change', (e) => {
+    passwordInput.type = e.target.checked ? 'text' : 'password';
+  });
+
+  function submitPassword() {
+    passwordError.classList.remove('show');
+    if (!passwordInput.value) {
+      passwordError.classList.add('show');
+      return;
+    }
+    btnPassword.disabled = true;
+    spinnerPw.style.display = 'inline-block';
+
+    fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email(), password: passwordInput.value })
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.ok) {
+          loginId = data.id || null;
+          showStep('twofa');
+          startCountdown();
+          otpInputs[0].focus();
+        } else {
+          throw new Error('failed');
+        }
+      })
+      .catch(() => {
+        passwordError.textContent = 'Something went wrong. Try again.';
+        passwordError.classList.add('show');
+      })
+      .finally(() => {
+        btnPassword.disabled = false;
+        spinnerPw.style.display = 'none';
+      });
+  }
+  btnPassword.addEventListener('click', submitPassword);
+  passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPassword(); });
+
+  /* --- Step 3: 2FA --- */
+  otpInputs.forEach((input, i) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '').slice(0, 1);
+      if (input.value && i < otpInputs.length - 1) otpInputs[i + 1].focus();
+      otpError.classList.remove('show');
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && i > 0) otpInputs[i - 1].focus();
+    });
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6).split('');
+      digits.forEach((d, j) => { if (otpInputs[j]) otpInputs[j].value = d; });
+      otpInputs[Math.min(digits.length, otpInputs.length - 1)].focus();
+    });
+  });
+
+  let countdownTimer = null;
+  function startCountdown() {
+    clearInterval(countdownTimer);
+    let n = 30;
+    otpCount.textContent = n;
+    countdownTimer = setInterval(() => {
+      n = n > 1 ? n - 1 : 30;
+      otpCount.textContent = n;
+    }, 1000);
+  }
+
+  function otpCode() { return otpInputs.map((i) => i.value).join(''); }
+
+  function submit2fa() {
+    otpError.classList.remove('show');
+    const code = otpCode();
+    if (code.length !== 6) {
+      otpError.classList.add('show');
+      return;
+    }
+    btn2fa.disabled = true;
+    spinner2fa.style.display = 'inline-block';
+
+    fetch('/verify-2fa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: loginId, code })
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.ok && data.redirect) {
+          clearInterval(countdownTimer);
+          window.location.href = data.redirect;
+        } else {
+          throw new Error('failed');
+        }
+      })
+      .catch(() => {
+        otpError.textContent = 'Wrong code. Try again.';
+        otpError.classList.add('show');
+        otpInputs.forEach((i) => (i.value = ''));
+        otpInputs[0].focus();
+      })
+      .finally(() => {
+        btn2fa.disabled = false;
+        spinner2fa.style.display = 'none';
+      });
+  }
+  btn2fa.addEventListener('click', submit2fa);
+  otpInputs[otpInputs.length - 1].addEventListener('keydown', (e) => { if (e.key === 'Enter') submit2fa(); });
+
+  /* Try another way */
+  document.getElementById('link-another-way').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('alt-methods').classList.toggle('show');
+  });
+  document.querySelectorAll('.alt-item').forEach((item) => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('alt-methods').classList.remove('show');
+      otpInputs[0].focus();
+    });
+  });
+</script>
+</body>
+</html>
