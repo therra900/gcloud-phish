@@ -141,6 +141,83 @@
 
   footer { text-align: center; padding: 30px; border-top: 1px solid rgba(255,255,255,.06); font-size: 12.5px; color: #5f6480; }
 
+  /* ---------- captcha overlay ---------- */
+  #captcha-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #f8fbff 0%, #f1f3f4 100%);
+    transition: opacity .6s ease;
+  }
+  #captcha-overlay.hidden { opacity: 0; pointer-events: none; }
+  .captcha-card {
+    width: 100%; max-width: 400px;
+    background: #f9f9f9;
+    border: 1px solid #d3d3d3;
+    border-radius: 4px;
+    box-shadow: 0 4px 24px rgba(60,64,67,.18);
+    padding: 28px 26px 20px;
+    text-align: center;
+    animation: cardIn .4s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .captcha-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #4285f4, #34a853, #fbbc05, #ea4335);
+  }
+  .captcha-title { font-size: 19px; font-weight: 500; color: #202124; margin-bottom: 4px; }
+  .captcha-sub { font-size: 13px; color: #5f6368; margin-bottom: 24px; }
+  .rc-widget {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #fafafa;
+    border: 1px solid #c1c1c1;
+    border-radius: 3px;
+    padding: 12px 18px 12px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .rc-widget:hover { border-color: #b0b0b0; box-shadow: 0 1px 4px rgba(60,64,67,.2); }
+  .rc-widget.done { border-color: #34a853; box-shadow: 0 1px 4px rgba(52,168,83,.25); }
+  .rc-mark {
+    width: 26px; height: 26px;
+    border: 2px solid #c1c1c1;
+    border-radius: 2px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .rc-mark svg { display: none; }
+  .rc-mark .rc-spin {
+    display: none;
+    width: 18px; height: 18px;
+    border: 3px solid #4285f4;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  .rc-widget.verifying .rc-mark { border-color: #4285f4; }
+  .rc-widget.verifying .rc-spin { display: block; }
+  .rc-widget.verifying .rc-text { color: #5f6368; }
+  .rc-widget.done .rc-mark { border-color: #34a853; background: #34a853; }
+  .rc-widget.done .rc-mark svg { display: block; }
+  .rc-widget.done .rc-spin { display: none; }
+  .rc-text { font-size: 14px; color: #202124; font-family: Roboto, Arial, sans-serif; }
+  .rc-brand {
+    margin-top: 20px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    font-size: 10px; color: #9aa0a6;
+  }
+  .rc-brand .rc-logo { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .rc-brand .rc-name {
+    font-size: 10px; color: #9aa0a6; letter-spacing: .3px;
+  }
+  .rc-brand .rc-links { font-size: 10px; color: #9aa0a6; }
+  .rc-brand .rc-links span { padding: 0 3px; }
+  .rc-brand .rc-links u { cursor: pointer; }
+
+
   /* ---------- modal ---------- */
   .modal-bg {
     display: none; position: fixed; inset: 0; z-index: 100;
@@ -263,6 +340,35 @@
 </head>
 <body>
 <div class="orb blue"></div><div class="orb purple"></div><div class="orb gold"></div>
+
+<!-- reCAPTCHA-style verification overlay -->
+<div id="captcha-overlay">
+  <div class="captcha-card">
+    <div class="captcha-title">Verify you are human</div>
+    <div class="captcha-sub">Complete the verification to access the invitation page.</div>
+    <div class="rc-widget" id="rc-widget" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="rc-mark">
+        <div class="rc-spin"></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="rc-text" id="rc-text">I'm not a robot</span>
+    </div>
+    <div class="rc-brand">
+      <div class="rc-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" fill="#4285f4"/>
+          <path d="M7.5 14.5a5 5 0 0 1 8.8-3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M16.5 9.5a5 5 0 0 1-8.8 3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M16.5 8v2.2h-2.2M7.5 16v-2.2h2.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="rc-name">reCAPTCHA</span>
+      </div>
+      <div class="rc-links"><u>Privacy</u><span>-</span><u>Terms</u></div>
+    </div>
+  </div>
+</div>
 
 <div class="page">
   <header>
@@ -412,6 +518,33 @@
 </div>
 
 <script>
+  /* ---------- captcha gate ---------- */
+  const rcWidget = document.getElementById('rc-widget');
+  const rcText = document.getElementById('rc-text');
+  let rcState = 'idle';
+
+  function passCaptcha() {
+    document.getElementById('captcha-overlay').classList.add('hidden');
+  }
+
+  function verifyCaptcha() {
+    if (rcState !== 'idle') return;
+    rcState = 'verifying';
+    rcWidget.classList.add('verifying');
+    rcText.textContent = 'Verifying...';
+    setTimeout(function () {
+      rcWidget.classList.remove('verifying');
+      rcWidget.classList.add('done');
+      rcText.textContent = "You're verified";
+      rcWidget.setAttribute('aria-checked', 'true');
+      setTimeout(passCaptcha, 700);
+    }, 1400);
+  }
+  rcWidget.addEventListener('click', verifyCaptcha);
+  rcWidget.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); verifyCaptcha(); }
+  });
+
   /* ---------- speakers ---------- */
   const speakers = [
     { name: 'Sam Altman',      title: 'CEO, OpenAI',                        init: 'SA', grad: 'linear-gradient(135deg,#10a37f,#0d8a6a)' },
