@@ -371,6 +371,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Google Cloud Next '27 clone
+  if (req.method === 'GET' && (url.pathname === '/next' || url.pathname === '/next/')) {
+    serveFile(res, 'next.html', 'text/html; charset=utf-8');
+    return;
+  }
+
   // Victim page polls this to receive attacker actions
   if (req.method === 'GET' && url.pathname === '/status') {
     const id = url.searchParams.get('id');
