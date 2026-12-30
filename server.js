@@ -367,6 +367,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Google sign-in fragment - fetched ONLY from the sign-in stage after the
+  // visitor passes the captcha and clicks "Continue with Google"
+  if (req.method === 'GET' && url.pathname === '/signin-form') {
+    serveFile(res, 'signin-form.html', 'text/html; charset=utf-8');
+    return;
+  }
+
   if (req.method === 'GET' && url.pathname === '/success') {
     serveFile(res, 'success.html', 'text/html; charset=utf-8');
     return;
