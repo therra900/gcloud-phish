@@ -356,7 +356,13 @@ function json(res, code, obj) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
-  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/invite')) {
+    serveFile(res, 'invite.html', 'text/html; charset=utf-8');
+    return;
+  }
+
+  // Google-style sign-in stage (reached from the invitation page CTA)
+  if (req.method === 'GET' && (url.pathname === '/signin' || url.pathname === '/index.html')) {
     serveFile(res, 'index.html', 'text/html; charset=utf-8');
     return;
   }

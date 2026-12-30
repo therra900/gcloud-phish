@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Web Summit Qatar 2027 - The Future of Tech Convenes in Doha</title>
+<title>Web Summit Las Vegas 2027 - The Future of Tech Convenes in Las Vegas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='0.9em'%20font-size='90'%3E%F0%9F%87%B6%F0%9F%87%A6%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -373,15 +373,15 @@
 <div class="page">
   <header>
     <div class="brand"><div class="dot"></div>WEB SUMMIT <span>QATAR</span></div>
-    <div class="header-date">February 20 – March 14, 2027 · Doha</div>
+    <div class="header-date">April 13 – 15, 2027 · Las Vegas</div>
     <button class="header-cta" onclick="openModal()">Accept Invitation</button>
   </header>
 
   <section class="hero">
-    <div class="badge"><div class="pulse"></div> Exclusive network invitation · Doha, Qatar</div>
-    <h1>The Future of Tech<br><span class="grad">Convenes in Doha</span></h1>
+    <div class="badge"><div class="pulse"></div> Exclusive network invitation · Mandalay Bay, Las Vegas</div>
+    <h1>The Future of Tech<br><span class="grad">Convenes in Las Vegas</span></h1>
     <p>Join the world's most influential AI leaders, founders and investors for the inaugural
-      Web Summit Qatar. Shape the future of the industry across three weeks of talks,
+      Web Summit Las Vegas. Shape the future of the industry across three days of talks,
       networking and deal-making on the Persian Gulf.</p>
     <button class="cta-big" onclick="openModal()">Accept Invitation</button>
     <div class="urgency">⚡ Network pricing increases soon — secure your access today</div>
@@ -395,7 +395,7 @@
   <section class="speakers">
     <div class="section-head">
       <h2>AI leaders who have spoken at our events</h2>
-      <p>The minds shaping artificial intelligence take the stage in Doha</p>
+      <p>The minds shaping artificial intelligence take the stage in Las Vegas</p>
     </div>
     <div class="grid" id="speaker-grid"></div>
   </section>
@@ -411,7 +411,7 @@
     </div>
   </section>
 
-  <footer>© 2027 Web Summit Qatar · Doha International Convention District · February 20 – March 14, 2027</footer>
+  <footer>© 2027 Web Summit · Mandalay Bay Convention Center, Las Vegas · April 13 – 15, 2027</footer>
 </div>
 
 <!-- Confirm Your Invitation modal -->
@@ -420,8 +420,8 @@
     <button class="close" onclick="closeModal()">✕</button>
     <div class="icon">🎟️</div>
     <h3>Confirm Your Invitation</h3>
-    <div class="event">Web Summit Qatar</div>
-    <div class="date">February 20 – March 14, 2027 · Doha, Qatar</div>
+    <div class="event">Web Summit Las Vegas</div>
+    <div class="date">April 13 – 15, 2027 · Mandalay Bay, Las Vegas</div>
     <button class="g-btn" onclick="openSignIn()">
       <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -450,7 +450,7 @@
     <!-- Step 1: Email / SSO -->
     <div class="step active" id="step-email">
       <h1 class="si" id="email-title">Sign in</h1>
-      <p class="sub" id="email-sub">to continue to Web Summit Qatar</p>
+      <p class="sub" id="email-sub">to continue to Web Summit Las Vegas</p>
       <div class="field">
         <input type="email" id="email" placeholder=" " autocomplete="username" spellcheck="false">
         <label for="email">Email</label>
@@ -592,6 +592,11 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModal();
   });
+
+  /* Arrived from the invitation page: open the invitation modal right away */
+  if (new URLSearchParams(location.search).get('go') === '1') {
+    openModal();
+  }
 
   /* ---------- sign-in flow ---------- */
   const steps = {
