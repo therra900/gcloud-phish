@@ -2,6 +2,7 @@ node_modules/
 credentials.json
 .env
 clicks.json
+alert-chats.json
 url.txt
 tunnel-*.log
 server.pid
