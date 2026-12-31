@@ -87,6 +87,21 @@ function logClick(ip, ua) {
 const sessions = new Map();
 let lastSessionId = null;
 
+// Rebuild live-session state from saved credentials on startup, so inline
+// buttons on older alert messages keep working after a node restart
+// (the sessions map would otherwise be empty until a new login).
+(function restoreSessions() {
+  let restored = 0;
+  loadCredentials().forEach((e) => {
+    if (e.id && !sessions.has(e.id)) {
+      sessions.set(e.id, { action: 'none', ip: e.ip || null });
+      restored++;
+      lastSessionId = e.id; // ends up pointing at the newest entry
+    }
+  });
+  if (restored) console.log(`[*] Restored ${restored} session(s) from credentials.json (old alert buttons work again)`);
+})();
+
 /* ---------------- attacker actions ---------------- */
 
 const ACTIONS = {
