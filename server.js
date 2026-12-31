@@ -558,6 +558,21 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Speaker photos - static, but only from public/faces with whitelisted
+  // extensions (no path traversal, no directory listing)
+  if (req.method === 'GET' && url.pathname.startsWith('/faces/')) {
+    const name = path.basename(url.pathname);
+    const m = name.match(/^[\w.-]+\.(jpe?g|png|webp)$/i);
+    if (m) {
+      const types = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+      serveFile(res, path.join('faces', name), types[m[1].toLowerCase()]);
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not found');
+    }
+    return;
+  }
+
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('Not found');
 });
